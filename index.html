@@ -500,16 +500,21 @@ function renderM(){
   var risco=abertos.filter(isRisco);
   var fim60=base.filter(function(r){return matchStatus(r,'60d');});
   var disp=base.filter(function(r){return matchStatus(r,'disparar');});
+  // Escolas parceiras e por fora (Florianópolis) entram nos totais quando a unidade inclui Florianópolis e não há filtro de curso
+  var pt=(parc.data&&curU!=='chapeco'&&curCurso==='todos')?pTotais(parc.data.rows):null;
+  var xA=pt?pt.ativos:0, xP=pt?pt.pagos:0, xF=pt?pt.falta:0, xH=pt?pt.liquido:0;
+  var totA=base.length+xA, totP=pago.length+xP;
+  var sp=pt?' · só Space':'';
   document.getElementById('mets').innerHTML=
-    mc('Alunos',base.length,curCurso!=='todos'?'neste curso':'cobranças ativas','')+
-    mc('Pagos',pago.length,base.length?Math.round(pago.length/base.length*100)+'% do mês':'—','cg')+
-    mc('A vencer',aven.length,f0(sum(aven,'valor')),'ca')+
-    mc('Vencidos',venc.length,f0(sum(venc,'valor')),'cr')+
-    mc('Receita paga',f(sum(pago,'hub')),'valor HUB','cg')+
-    mc('Em aberto',f(sum(abertos,'valor')),'valor bruto a receber','cr')+
-    mc('Previsão real',f(sum(abertos,'valor')-sum(risco,'valor')),risco.length+' em risco 🚩','cp')+
-    mc('Fim em 60d',fim60.length,'renovar matrícula','cb')+
-    mc('Disparar hoje',disp.length,'cobranças no WhatsApp','cb');
+    mc('Alunos',totA,curCurso!=='todos'?'neste curso':(pt?'Space + parceiras e por fora':'cobranças ativas'),'')+
+    mc('Pagos',totP,totA?Math.round(totP/totA*100)+'% do mês':'—','cg')+
+    mc('A vencer',aven.length,f0(sum(aven,'valor'))+sp,'ca')+
+    mc('Vencidos',venc.length,f0(sum(venc,'valor'))+sp,'cr')+
+    mc('Receita paga',f(sum(pago,'hub')+xH),pt?'HUB + parte Happy das escolas':'valor HUB','cg')+
+    mc('Em aberto',f(sum(abertos,'valor')+xF),'valor bruto a receber','cr')+
+    mc('Previsão real',f(sum(abertos,'valor')-sum(risco,'valor')+xF),risco.length+' em risco 🚩','cp')+
+    mc('Fim em 60d',fim60.length,'renovar matrícula'+sp,'cb')+
+    mc('Disparar hoje',disp.length,'cobranças no WhatsApp'+sp,'cb');
 }
 var _rowsShown=[];
 function renderT(){
