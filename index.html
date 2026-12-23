@@ -269,6 +269,11 @@ function load(){
   });
   state.risco=state.risco||[];
   state.tel=state.tel||{};
+  // Tira os isentos também do que já estava importado.
+  ['chapeco','floripa'].forEach(function(u){
+    var d=state.units&&state.units[u];if(!d||!d.rows)return;
+    d.rows=d.rows.filter(function(r){return r.status==='Pago'||!isentoAte(r.idMat,r.vcto?new Date(r.vcto):null);});
+  });
 }
 function save(){try{localStorage.setItem(STORE_KEY,JSON.stringify(state));}catch(e){showErr('Não foi possível salvar neste navegador. Os dados valem só até fechar a página.');}}
 
@@ -299,6 +304,10 @@ function mkey(d){return d.getFullYear()+'-'+String(d.getMonth()+1).padStart(2,'0
 function today0(){var t=new Date();t.setHours(0,0,0,0);return t;}
 function days(a,b){return Math.round((a.getTime()-b.getTime())/86400000);}
 
+// Isentos combinados pelo Marcelo (23/12/2026), por número de matrícula (sem nomes, a página é pública). Vale até o mês indicado, inclusive.
+var ISENTOS={'32750':'2027-02','32751':'2027-02','34483':'2027-02','34484':'2027-02'};
+function isentoAte(idMat,vD){var lim=ISENTOS[String(idMat||'').trim()];return !!(lim&&vD&&mkey(vD)<=lim);}
+
 var lastFora=null;
 function parseRows(rows){
   var groups={};
@@ -307,6 +316,7 @@ function parseRows(rows){
   rows.forEach(function(r){
     var sa=s(r,'STATUS_ALUNO'), sm=s(r,'STATUS_MATRICULA'), sp=s(r,'STATUS_PARCELA');
     if(!sp||sp==='Cancelado'||sp==='Isento')return;
+    if(sp!=='Pago'&&isentoAte(s(r,'ID_MATRICULA'),parseD(s(r,'DT_VENCIMENTO_PARCELA'))))return;
     if(sa!=='Ativo'||sm!=='Matriculado'){conta(sm==='Pré Matriculado'?'Pré Matriculado':sm==='Concluído'?'Concluído':'Inativo/cancelado',r);return;}
     if((parseInt(s(r,'PARCELA_ATUAL'))||0)<1){conta('Taxa de matrícula',r);return;}
     var key=s(r,'ID_FINANCEIRO')||s(r,'ID_MATRICULA')||s(r,'ID_COBRANCA');
