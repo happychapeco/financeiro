@@ -606,8 +606,10 @@ function receitaTotal(){
     if(d.fora){var fx=Object.keys(d.fora).map(function(k){return k+': '+d.fora[k].n+' ('+f(d.fora[k].v)+')';});if(fx.length)foraTxt.push(UNITS[u].nome+' — '+fx.join(' · '));}
   });
   if(parc.data){
-    var t=pTotais(parc.data.rows);
-    L.push({nome:'<span class="uchip"><span class="dot floripa"></span>Florianópolis · Escolas parceiras e por fora</span>',al:t.ativos,rec:t.recebido,ab:t.falta,pot:t.recebido+t.falta,hap:t.liquido});
+    [['Florianópolis · Escolas parceiras',function(r){return r.esc!==ESC_PROPRIA;}],['Florianópolis · Por fora do Space (escola própria)',function(r){return r.esc===ESC_PROPRIA;}]].forEach(function(g){
+      var t=pTotais(parc.data.rows.filter(g[1]));
+      L.push({nome:'<span class="uchip"><span class="dot floripa"></span>'+g[0]+'</span>',al:t.ativos,rec:t.recebido,ab:t.falta,pot:t.recebido+t.falta,hap:t.liquido});
+    });
   }
   if(L.length<2)return '';
   var T={al:0,rec:0,ab:0,pot:0,hap:0};L.forEach(function(l){['al','rec','ab','pot','hap'].forEach(function(k){T[k]+=l[k];});});
